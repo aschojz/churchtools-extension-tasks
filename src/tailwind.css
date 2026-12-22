@@ -72,7 +72,9 @@ body:has(#tasks) [data-slot='content'][role='dialog'] {
     z-index: 101 !important;
 }
 body:has(#tasks) [data-slot='content'][role='menu'],
-body:has(#tasks) [data-slot='content'][role='listbox'] {
+body:has(#tasks) [data-slot='content'][role='listbox'],
+/* SelectMenu puts the listbox inside the popup's focus scope. */
+body:has(#tasks) [data-slot='content']:has(> [data-slot='focusScope'] > [data-slot='viewport'][role='listbox']) {
     z-index: 120 !important;
 }
 /* Nuxt UI teleports tooltips outside the dashboard's stacking context. */
