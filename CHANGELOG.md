@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.3 · 22.12.2026
+
+- Die Auswahl „Verantwortliche“ öffnet sich vor dem Aufgabendialog. Personen lassen sich wieder anklicken und zuweisen.
+- Produktions- und Entwicklungsabhängigkeiten aktualisiert.
+
 ## 0.9.2 · 27.11.2026
 
 - Aufgabendialoge berücksichtigen die ChurchTools-Navigation, damit Bearbeiten und Schließen auch bei langen Inhalten erreichbar bleiben
