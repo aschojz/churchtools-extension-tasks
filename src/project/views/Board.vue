@@ -7,6 +7,7 @@ import { taskStore } from '../../composables/storeTasks';
 import { provideTaskSelection } from '../../composables/useTaskSelection';
 import { useLists } from '../../composables/useLists';
 import { useTasks } from '../../composables/useTasks';
+import { authState } from '../../platform';
 import ViewWrapper from './ViewWrapper.vue';
 
 const props = defineProps<{ projectId: string }>();
@@ -39,7 +40,7 @@ const visibleTasks = computed(() => transformedTasks.value.filter(showTask));
 provideTaskSelection(visibleTasks);
 </script>
 <template>
-    <ViewWrapper columns :project-id="projectId">
+    <ViewWrapper v-slot="{ createList }" columns :project-id="projectId">
         <List
             v-for="list in boardlists"
             :key="list.id"
@@ -48,6 +49,14 @@ provideTaskSelection(visibleTasks);
             :list="list"
             :project-id="projectId"
             :sort="sortMode"
+        />
+        <UButton
+            class="mt-3 shrink-0"
+            :disabled="authState.status !== 'authenticated'"
+            icon="i-lucide-plus"
+            label="Liste erstellen"
+            variant="soft"
+            @click="createList()"
         />
     </ViewWrapper>
 </template>

@@ -4,7 +4,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 import ViewWrapper from '../src/project/views/ViewWrapper.vue';
 
-const mocks = vi.hoisted(() => ({ route: 'project-board', select: vi.fn() }));
+const mocks = vi.hoisted(() => ({ route: 'project-board', select: vi.fn(), auth: { status: 'authenticated' } }));
+vi.mock('../src/platform', async importOriginal => ({
+    ...(await importOriginal<typeof import('../src/platform')>()),
+    authState: mocks.auth,
+}));
 vi.mock('vue-router', () => ({ useRoute: () => ({ name: mocks.route, params: { projectId: '17' } }) }));
 vi.mock('../src/project/useProject', () => ({
     useProject: () => ({ project: ref({ name: 'Projekt', icon: 'i-lucide-folder' }) }),
@@ -22,6 +26,7 @@ type WrapperModel = { workspaceMenu: MenuAction[][]; listIsOpen: boolean; fullsc
 beforeEach(() => {
     setActivePinia(createPinia());
     mocks.route = 'project-board';
+    mocks.auth.status = 'authenticated';
     mocks.select.mockReset();
     vi.stubGlobal(
         'ResizeObserver',
@@ -46,6 +51,17 @@ describe('project action menu', () => {
         expect(model.workspaceMenu.flat().some(action => action.label === 'Vollbild verlassen')).toBe(true);
         wrapper.unmount();
     });
+    it('blocks list creation while authentication is unavailable', () => {
+        mocks.auth.status = 'error';
+        const wrapper = shallowMount(ViewWrapper, { props: { projectId: 17 } });
+        const model = wrapper.vm as unknown as WrapperModel;
+        const action = model.workspaceMenu.flat().find(action => action.label === 'Liste erstellen')!;
+        expect(action).toMatchObject({ disabled: true });
+        action.onSelect!();
+        expect(model.listIsOpen).toBe(false);
+        wrapper.unmount();
+    });
+
     it('keeps view-specific CSV actions and avoids unrelated list creation in insights', () => {
         mocks.route = 'project-insights';
         const csv = [{ label: 'CSV importieren' }, { label: 'CSV exportieren' }];
