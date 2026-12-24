@@ -4,6 +4,7 @@ import type { CommandPaletteGroup, DropdownMenuItem, NavigationMenuItem } from '
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAllProjectTasks } from './composables/useAllProjectTasks';
+import { useExtensionTitle } from './composables/useExtensionTitle';
 import { usePlugin } from './composables/usePlugin';
 import { dataIssues } from './domain/storedData';
 import { authState, loadCurrentUser } from './platform';
@@ -15,7 +16,8 @@ const DiagnosticsDialog = defineAsyncComponent(() => import('./components/Diagno
 
 const route = useRoute();
 const router = useRouter();
-const { isLoading, isError, refetch } = usePlugin();
+const { isLoading, isError, refetch, moduleName } = usePlugin();
+useExtensionTitle(moduleName);
 const { projects, deleteProject } = useProjects();
 const templateAuthState = computed(() => authState);
 const projectDialog = computed(() => activeProjectDialog);

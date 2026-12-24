@@ -65,7 +65,8 @@ export function useCustomModuleQuery(key: string) {
         {
             throwOnError: false,
             queryKey: ccmKeys.module(key),
-            queryFn: () => churchtoolsClient.get<{ id: number }>(`/custommodules/${encodeURIComponent(key)}`),
+            queryFn: () =>
+                churchtoolsClient.get<{ id: number; name?: string }>(`/custommodules/${encodeURIComponent(key)}`),
             enabled: !!key,
         },
         queryClient,
