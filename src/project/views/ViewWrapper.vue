@@ -38,6 +38,9 @@ const projectSearch = computed({
     set: value => store.setSearchForProject(props.projectId, value),
 });
 const listIsOpen = ref(false);
+const openListDialog = () => {
+    if (authState.status === 'authenticated') listIsOpen.value = true;
+};
 const savedViewName = ref('');
 const selectedSavedViewId = ref<string>();
 
@@ -58,9 +61,8 @@ const workspaceMenu = computed<DropdownMenuItem[][]>(() => [
                   {
                       label: 'Liste erstellen',
                       icon: 'i-lucide-list-plus',
-                      onSelect: () => {
-                          listIsOpen.value = true;
-                      },
+                      disabled: authState.status !== 'authenticated',
+                      onSelect: openListDialog,
                   },
               ]
             : []),
@@ -444,7 +446,7 @@ const overflowMenu = computed<DropdownMenuItem[][]>(() => [
             tabindex="0"
         >
             <div class="task-view-content flex min-h-full gap-4">
-                <slot></slot>
+                <slot :create-list="openListDialog"></slot>
             </div>
         </div>
         <DialogTask v-if="taskIsOpen" :project-id="projectId" :task-id="firstOrSelf(route.params.taskId)!" />
